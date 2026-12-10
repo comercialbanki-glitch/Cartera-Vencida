@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compra de cartera vencida · Inversionistas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: memorando de inversión, sobrio y comercial a la vez.
+   IDEA: cada lámina es un instrumento que el inversionista puede tocar.
+   PICTURE: el múltiplo de recaudo, la cadena del endoso y el flujo, dibujados con los datos vivos.
+   COLOUR y TYPE: azul noche, papel cálido, oro para el dinero del inversionista; Space Grotesk + Inter.
+   LAYOUT: lámina 1600×900 escalada, poco texto, detalle al hacer clic. */
+:root{--navy:#0F1B3D;--navy2:#1B2A55;--paper:#F5F3EE;--card:#FFFFFF;--blue:#2F6BFF;--gold:#F2B705;--green:#14845A;--red:#C23B3B;--mut:#5B6478;--line:#E4E1D8;--soft:#C9D3EE}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0B1430;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--navy)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1600px;height:900px;position:relative;flex:none}
+.slide{position:absolute;inset:0;background:var(--paper);padding:56px 80px 100px;display:none;flex-direction:column;gap:24px;overflow:hidden}
+.slide.on{display:flex;animation:fin .45s ease both}
+@keyframes fin{from{opacity:0;transform:translateY(10px)}}
+.slide.dark{background:var(--navy);color:var(--paper)}
+h1,h2,h3,p{margin:0}
+h1{font-family:'Space Grotesk',sans-serif;font-size:80px;line-height:1.04;letter-spacing:-1px}
+h2{font-family:'Space Grotesk',sans-serif;font-size:48px;line-height:1.08;letter-spacing:-.5px;text-wrap:balance}
+h3{font-size:22px;line-height:1.25}
+p{font-size:19px;line-height:1.45}
+.kick{font-size:15px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--blue)}
+.dark .kick{color:var(--gold)}
+.mut{color:var(--mut)}.dark .mut{color:var(--soft)}
+.row{display:flex;gap:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:var(--card);border-radius:18px;padding:22px 24px;display:flex;flex-direction:column;gap:8px}
+.dark .card{background:var(--navy2)}
+.tb{border-top:7px solid var(--blue)}.tg{border-top:7px solid var(--gold)}.tn{border-top:7px solid var(--green)}.tr{border-top:7px solid var(--red)}
+.v{font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:700;line-height:1;white-space:nowrap}
+.l{font-size:16px;color:var(--mut);line-height:1.35}
+.hl{background:var(--navy);color:var(--paper)}.hl .v{color:var(--gold)}.hl .l{color:var(--soft)}
+.src{position:absolute;left:80px;right:80px;bottom:66px;font-size:14px;color:var(--mut)}
+.dark .src{color:#8C97B8}
+table.t{width:100%;border-collapse:collapse;background:#fff;font-size:17px;border-radius:14px;overflow:hidden}
+.t th{background:var(--navy);color:var(--paper);text-align:left;padding:10px 16px;font-size:14px}
+.t td{padding:9px 16px;border-bottom:1px solid var(--line)}
+.t .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.t tr.sub td{background:#F3F4F8;font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut)}
+.t tr.y td{background:#FFF6D6;font-weight:700}
+.t tr.tot td{background:var(--navy);color:var(--paper);font-weight:700}
+.t .neg{color:var(--red)}
+.btn{border:0;border-radius:10px;padding:9px 14px;font:700 14px Inter,sans-serif;cursor:pointer;background:var(--navy);color:#fff}
+.btn.o{background:#E9EDF6;color:var(--navy)}
+.btn.on{background:var(--blue);color:#fff}
+.chip{border:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.fig{background:#fff;border-radius:18px;padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.leg{display:flex;gap:20px;font-size:14px;color:var(--mut);align-items:center;flex-wrap:wrap}
+.leg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+svg text{font-family:Inter,sans-serif}
+/* tabs / steps */
+.steps{display:flex;gap:10px}
+.step{flex:1;background:#fff;border:2px solid transparent;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;cursor:pointer;transition:border-color .2s,transform .2s}
+.step:hover{transform:translateY(-2px)}
+.step b{font-family:'Space Grotesk',sans-serif;font-size:26px;color:var(--blue)}
+.step span{font-size:16px;font-weight:600;line-height:1.3}
+.step small{font-size:13px;color:var(--mut)}
+.step.on{border-color:var(--blue);background:#EEF3FF}
+.panel{background:#fff;border-radius:18px;padding:24px 28px;display:grid;grid-template-columns:1.2fr 1fr;gap:28px;min-height:0;animation:fin .3s ease both}
+.panel h3{font-size:26px;font-family:'Space Grotesk',sans-serif}
+.panel ul{margin:6px 0 0;padding-left:20px;font-size:18px;line-height:1.55}
+.law{background:var(--navy);color:var(--paper);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.law p{font-size:16px;color:var(--soft)}
+.law b{color:var(--gold)}
+/* simulator */
+.ctl{background:#fff;border-radius:18px;padding:12px 18px;display:grid;grid-template-columns:1fr 1fr;gap:3px 20px;align-content:start}
+.ctl .f{display:flex;flex-direction:column;gap:3px}
+.ctl label{font-size:13.5px;font-weight:600;color:var(--mut)}
+.ctl .in{display:flex;gap:8px;align-items:center}
+.ctl input[type=range]{flex:1;accent-color:var(--blue);height:22px}
+.ctl input[type=number]{width:84px;font:600 16px Inter,sans-serif;border:1px solid var(--line);border-radius:8px;padding:4px 8px;text-align:right;color:var(--navy)}
+.ctl input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.ctl .u{font-size:12.5px;color:var(--mut);width:62px;white-space:nowrap}
+.ctl .sec{grid-column:1/-1;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--blue);margin-top:2px}
+.ctl .f.act label{color:var(--blue)}
+#help{background:#EEF3FF;border-radius:10px;padding:12px 16px;font-size:15px;line-height:1.45;color:var(--navy)}
+#help b{color:var(--blue)}
+.chg{font-size:13px;font-weight:700;color:var(--gold);background:var(--navy);border-radius:999px;padding:4px 10px;display:none}
+.chg.on{display:inline-block}
+.adm-only{display:none!important}body.admin .adm-only{display:inline-block!important}
+/* big comparison */
+.duel{display:flex;align-items:flex-end;gap:28px;height:330px}
+.bar{display:flex;flex-direction:column;align-items:center;gap:8px;width:128px}
+.bar .b{width:100%;border-radius:12px 12px 0 0;transition:height .5s ease}
+.bar p{font-size:15px;color:var(--mut);text-align:center}
+.bar .bv{font-family:"Space Grotesk",sans-serif;font-size:28px;font-weight:700;color:var(--navy);white-space:nowrap}
+/* nav */
+#nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(11,16,40,.88);padding:7px 9px;border-radius:999px;z-index:20;backdrop-filter:blur(6px)}
+#nav button{border:0;background:rgba(255,255,255,.1);color:#fff;font:700 13px Inter,sans-serif;border-radius:999px;padding:8px 13px;cursor:pointer}
+#nav button:hover{background:rgba(255,255,255,.22)}
+#pg{color:#fff;font-size:13px;font-weight:700;padding:0 6px;min-width:52px;text-align:center}
+#dots{display:flex;gap:5px}#dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer}#dots i.on{background:var(--gold)}
+#adm{opacity:.18;background:none!important;padding:8px 6px!important}#adm:hover{opacity:.55}
+body.fs #nav{opacity:0;transition:opacity .3s}body.fs #nav:hover{opacity:1}
+#login{position:fixed;inset:0;background:rgba(8,8,20,.72);z-index:60;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+#login.on{display:flex}
+#login form{background:#fff;border-radius:20px;padding:28px;width:min(360px,90vw);display:flex;flex-direction:column;gap:12px}
+#login input{border:1px solid #DDE0EA;border-radius:10px;padding:12px;font:500 16px Inter,sans-serif}
+#login .er{color:var(--red);font-weight:700;font-size:13px;min-height:16px}
+#abar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:30;background:var(--gold);color:var(--navy);border-radius:999px;padding:8px 10px 8px 16px;display:none;gap:8px;align-items:center;font:700 13px Inter,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+body.admin #abar{display:flex}
+#abar button{border:0;border-radius:999px;padding:7px 12px;font:700 13px Inter,sans-serif;cursor:pointer;background:var(--navy);color:#fff}
+body.admin [data-t]{outline:2px dashed rgba(47,107,255,.55);outline-offset:3px;border-radius:4px;cursor:text}
+body.admin [data-t]:focus{outline:2px solid var(--blue);background:rgba(47,107,255,.06)}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+<!-- 1 portada -->
+<section class="slide dark" style="justify-content:space-between">
+ <p class="kick" data-t="c_k">Propuesta para inversionistas</p>
+ <div style="display:flex;flex-direction:column;gap:20px">
+  <h1 data-t="c_t">Compra de cartera vencida con recaudo por embargo</h1>
+  <p class="mut" style="font-size:24px;max-width:1000px" data-t="c_s">Compramos barato, cobramos como cooperativa y cada peso queda respaldado por un título valor.</p>
+ </div>
+ <div class="row" style="gap:12px">
+  <div class="card" style="padding:16px 22px"><p class="mut" style="font-size:14px">Compra</p><p class="v" style="font-size:30px" id="c1"></p></div>
+  <div class="card" style="padding:16px 22px"><p class="mut" style="font-size:14px">Inversión inicial</p><p class="v" style="font-size:30px;color:var(--gold)" id="c2"></p></div>
+  <div class="card" style="padding:16px 22px"><p class="mut" style="font-size:14px">Rendimiento al inversionista</p><p class="v" style="font-size:30px" id="c3"></p></div>
+  <div class="card" style="padding:16px 22px"><p class="mut" style="font-size:14px">Recaudo en 24 meses</p><p class="v" style="font-size:30px;color:#7FD3A8" id="c4"></p></div>
+ </div>
+</section>
+
+<!-- 2 la oportunidad -->
+<section class="slide">
+ <p class="kick" data-t="o_k">La oportunidad</p>
+ <h2 id="o_h"></h2>
+ <div style="display:grid;grid-template-columns:700px 1fr;gap:24px;flex:1;min-height:0">
+  <div class="fig" style="justify-content:space-between;padding:22px 24px">
+   <div class="row" style="justify-content:space-between;align-items:center"><p class="mut" style="font-size:15px">Recaudo acumulado a</p><div class="row" style="gap:6px" id="hz"></div></div>
+   <div style="display:flex;align-items:flex-end;gap:24px"><div class="duel"><div class="bar"><p class="bv" id="o_pay"></p><div class="b" id="o_b1" style="background:var(--navy)"></div><p>Pagamos por la cartera</p></div><div class="bar"><p class="bv" style="color:var(--green)" id="o_rec"></p><div class="b" id="o_b2" style="background:var(--green)"></div><p>Solo embargos (prudente)</p></div><div class="bar"><p class="bv" style="color:#7FA2FF" id="o_rec3"></p><div class="b" id="o_b3" style="background:repeating-linear-gradient(45deg,#2F6BFF,#2F6BFF 8px,#5A8BFF 8px,#5A8BFF 16px)"></div><p>Embargos + acuerdos directos</p></div></div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding-bottom:40px"><p class="v" style="font-size:60px;color:var(--green)" id="o_x"></p><p class="mut" style="font-size:15px;text-align:center">veces lo pagado, prudente</p><p class="v" style="font-size:40px;color:var(--blue);margin-top:10px" id="o_x2"></p><p class="mut" style="font-size:15px;text-align:center">con acuerdos</p></div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="g2">
+    <div class="card"><p class="v" id="o1"></p><p class="l">Inversión inicial: compra + operación del primer año</p></div>
+    <div class="card hl"><p class="v" id="o2"></p><p class="l" id="o2l"></p></div>
+    <div class="card"><p class="v" id="o3"></p><p class="l" id="o3l"></p></div>
+    <div class="card"><p class="v" id="o4"></p><p class="l">Clientes en la cartera comprada</p></div>
+   </div>
+   <button class="chip card" id="o_why" style="gap:4px"><p style="font-weight:700;font-size:16px;color:var(--blue)">¿De dónde sale el recaudo? ▸</p><p class="mut" style="font-size:15px" id="o_whyt">Toque para ver el cálculo.</p></button>
+  </div>
+ </div>
+ <p class="src" data-t="o_src">Es dinero en maduración. Al inversionista le respondemos con el escenario prudente: solo embargos y primer recaudo en el mes 12. Los acuerdos directos, que en la práctica llegan antes, son lo adicional.</p>
+</section>
+
+<!-- 3 como funciona -->
+<section class="slide">
+ <p class="kick" data-t="m_k">Cómo funciona</p>
+ <h2 data-t="m_h">Tres motores mueven el recaudo</h2>
+ <div class="g3">
+  <div class="card tg"><p class="v" id="m_pct"></p><h3 data-t="m1h">Compramos barato y en volumen</h3><p class="mut" data-t="m1p">Solo cartera que pasa los seis criterios de selección.</p></div>
+  <div class="card tb"><p class="v">50%</p><h3 data-t="m2h">Embargamos como cooperativa</h3><p class="mut" data-t="m2p">El juez puede ordenar el descuento de hasta la mitad de la pensión.</p></div>
+  <div class="card tn"><p class="v">Saneamiento</p><h3 data-t="m3h">El deudor busca pagar</h3><p class="mut" data-t="m3p">Reportado, no consigue otro crédito hasta pagarnos.</p></div>
+ </div>
+ <div class="g2">
+  <div class="card" style="gap:12px;justify-content:center">
+   <p class="kick" style="font-size:13px">La regla y su excepción</p>
+   <div class="row" style="align-items:center;gap:14px"><span class="v" style="font-size:30px;color:var(--red)">No</span><p data-t="m4a">Por regla general, la pensión <b>no se puede embargar</b>.</p></div>
+   <div class="row" style="align-items:center;gap:14px"><span class="v" style="font-size:30px;color:var(--green)">Sí</span><p data-t="m4b">Excepción: <b>alimentos y deudas con cooperativas</b>, hasta el 50%. Nuestro cobro entra aquí.</p></div>
+   <p class="mut" style="font-size:14px">Ley 100 de 1993, art. 134, num. 5 · Código Sustantivo del Trabajo, arts. 156 y 344</p>
+  </div>
+  <div class="card" style="gap:12px;justify-content:center">
+   <p class="kick" style="font-size:13px">Por qué el deudor busca un acuerdo</p>
+   <p data-t="m5">Con el reporte de la cooperativa, ninguna entidad le presta sin <b>saneamiento</b>: pagar la deuda completa. Y su nueva cuota sería la primera en desplazarse cuando entre nuestro embargo.</p>
+   <p class="mut" style="font-size:14px">Reporte negativo: Ley 1266 de 2008 y Ley 2157 de 2021</p>
+  </div>
+ </div>
+</section>
+
+<!-- 4 cronologia -->
+<section class="slide">
+ <p class="kick" data-t="g_k">Cronología del cobro · toque cada etapa</p>
+ <h2 data-t="g_h">Desde que entra el embargo, entra plata cada mes</h2>
+ <div class="steps" id="g_steps"></div>
+ <div class="panel" id="g_panel"></div>
+</section>
+
+<!-- 5 endoso -->
+<section class="slide">
+ <p class="kick" data-t="e_k">Trazabilidad legal · ley de circulación del título</p>
+ <h2 data-t="e_h">Así pasa el pagaré a ser nuestro y así se cobra</h2>
+ <div class="steps" id="e_steps"></div>
+ <div class="panel" id="e_panel"></div>
+</section>
+
+<!-- 6 simulador -->
+<section class="slide" style="gap:14px;padding-top:40px">
+ <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px">
+  <div><p class="kick">Simulador · mueva las barras o escriba los valores</p><h2 style="font-size:38px" data-t="s_h">Arme la propuesta en vivo</h2></div>
+  <div class="row" style="gap:6px;align-items:center"><span class="chg" id="chg">Contrapropuesta</span><button class="btn o" data-pre="base">Base</button><button class="btn o" data-pre="cons">Más conservador</button><button class="btn o adm-only" data-pre="real">Ritmo del caso real</button></div>
+ </div>
+ <div style="display:grid;grid-template-columns:620px 1fr;gap:20px;flex:1;min-height:0">
+  <div style="display:flex;flex-direction:column;gap:10px"><div class="ctl" id="ctl"></div><div class="card" style="padding:12px 16px;gap:8px"><div class="row" style="justify-content:space-between;align-items:center"><p style="font-size:14px;font-weight:700">Reparto del 100% del recaudo</p><div class="row" style="gap:6px"><button class="btn on" data-ra="0" style="padding:5px 10px;font-size:12.5px">Rendimiento dentro de su %</button><button class="btn o" data-ra="1" style="padding:5px 10px;font-size:12.5px">Rendimiento aparte</button></div></div><div id="split" style="display:flex;height:26px;border-radius:8px;overflow:hidden;font-size:13px;font-weight:700;color:#fff"></div><div id="help" style="padding:8px 12px;font-size:13.5px"></div></div></div>
+  <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
+   <div class="g3">
+    <div class="card" style="padding:14px 16px"><p class="v" style="font-size:32px" id="s1"></p><p class="l">Inversión inicial</p></div>
+    <div class="card hl" style="padding:14px 16px"><p class="v" style="font-size:32px" id="s2"></p><p class="l">Recibe el inversionista</p></div>
+    <div class="card" style="padding:14px 16px"><p class="v" style="font-size:32px" id="s3"></p><p class="l" id="s3l">Recibe todo en</p></div>
+    <div class="card" style="padding:14px 16px"><p class="v" style="font-size:32px;color:#B88A00" id="s4"></p><p class="l" id="s4l"></p></div>
+    <div class="card" style="padding:14px 16px"><p class="v" style="font-size:32px;color:var(--green)" id="s5"></p><p class="l">Veces lo pagado: total de la cartera (prudente)</p></div>
+    <div class="card" style="padding:14px 16px"><p class="v" style="font-size:32px;color:var(--blue)" id="s6"></p><p class="l" id="s6l"></p></div>
+   </div>
+   <div class="fig" style="flex:1;min-height:0"><div class="leg"><span><i style="background:var(--green)"></i>Recaudo prudente (solo embargos)</span><span><i style="background:#8FB0FF"></i>Adicional por acuerdos</span><span><i style="background:var(--gold);height:4px"></i>Saldo por pagar al inversionista</span></div><svg id="s_svg" width="788" height="260" aria-label="Recaudo mensual y saldo por pagar al inversionista"></svg></div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 inversion y flujo -->
+<section class="slide">
+ <p class="kick" data-t="f_k">Flujo de caja propuesto</p>
+ <h2 id="f_h"></h2>
+ <div style="display:grid;grid-template-columns:420px 1fr;gap:20px;flex:1;min-height:0">
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="card" style="gap:12px"><p class="kick" style="font-size:13px">Inversión inicial</p>
+    <div id="f_stack" style="display:flex;height:38px;border-radius:10px;overflow:hidden"></div>
+    <table class="t" id="f_inv" style="font-size:16px"></table>
+   </div>
+   <div class="card hl" style="gap:6px"><p class="l">El inversionista recibe</p><p class="v" id="f_r"></p><p class="l" id="f_rl"></p></div>
+  </div>
+  <div class="fig"><div class="leg"><span><i style="background:var(--green)"></i>Entra (recaudo)</span><span><i style="background:var(--red)"></i>Sale (compra, operación, honorarios)</span><span><i style="background:var(--blue);height:4px"></i>Caja acumulada, prudente</span><span><i style="background:#8FB0FF;height:4px"></i>Con acuerdos directos</span><span style="margin-left:auto">Millones de pesos · mes</span></div><svg id="f_svg" width="940" height="500" aria-label="Flujo de caja mensual"></svg></div>
+ </div>
+</section>
+
+<!-- 8 inversionista -->
+<section class="slide">
+ <p class="kick" data-t="i_k">El dinero del inversionista</p>
+ <h2 id="i_h"></h2>
+ <div class="row" style="gap:6px"><button class="btn on" data-iv="g">Pagos mes a mes</button><button class="btn o" data-iv="e">Estructura del pago</button><button class="btn o" data-iv="a">Cuenta por año</button></div>
+ <div id="i_g" style="display:grid;grid-template-columns:1fr 440px;gap:20px;flex:1;min-height:0">
+  <div class="fig"><div class="leg"><span><i style="background:var(--gold)"></i>Rendimiento pagado</span><span><i style="background:var(--navy)"></i>Capital devuelto</span><span><i style="background:var(--green)"></i>Participación en el recaudo</span><span><i style="background:var(--red)"></i>Aporte de la cooperativa al vencimiento</span><span><i style="background:#9FB0D8;height:4px"></i>Saldo por pagar</span></div><svg id="i_svg" width="900" height="420" aria-label="Pagos al inversionista"></svg></div>
+  <div style="display:flex;flex-direction:column;gap:12px"><table class="t" id="i_tab"></table><div class="card" style="gap:6px"><h3 style="font-size:18px" data-t="i_nh">Orden de pago</h3><p class="mut" style="font-size:15px" data-t="i_np">Del recaudo, primero se pagan honorarios y operación; luego el rendimiento del inversionista y su capital. Lo que sobra queda para la cooperativa.</p></div></div>
+ </div>
+ <div id="i_e" style="display:none;flex-direction:column;gap:14px">
+  <div class="g3" id="e_cards"></div>
+  <div class="card" style="gap:6px;padding:16px 22px"><p style="font-size:16px" id="i_ep"></p></div>
+ </div>
+ <div id="i_a" style="display:none;flex-direction:column;gap:10px"><table class="t" id="a_tab"></table><p class="mut" style="font-size:14px">Millones de pesos. Año 1 incluye el mes 0 (la compra). Entre paréntesis, lo que sale.</p></div>
+</section>
+
+<!-- 9 escenarios -->
+<section class="slide">
+ <p class="kick" data-t="x_k">Escenarios</p>
+ <h2 data-t="x_h">Le cumplimos con el escenario prudente; los acuerdos son lo adicional</h2>
+ <div class="g3" id="x_cards"></div>
+ <p class="src" data-t="x_src">Prudente: sin acuerdos y primer recaudo con meses de castigo. Más conservador: menos embargos, cuota menor y más castigo.</p>
+</section>
+
+<!-- 10 caso real -->
+<section class="slide">
+ <p class="kick" data-t="k_k">Caso real · cartera de cooperativa en cobro desde 2024</p>
+ <h2 data-t="k_h">El proceso ya funciona: embargos activos y recaudo en curso</h2>
+ <div class="g4">
+  <div class="card"><p class="v" data-t="k1v">106</p><p class="l" data-t="k1">procesos radicados en 21 departamentos</p></div>
+  <div class="card"><p class="v" data-t="k2v">22</p><p class="l" data-t="k2">embargos activos que descuentan cada mes</p></div>
+  <div class="card hl"><p class="v" data-t="k3v">$130,2 M</p><p class="l" data-t="k3">recibidos en títulos judiciales</p></div>
+  <div class="card"><p class="v" style="color:var(--green)" data-t="k4v">$548,7 M</p><p class="l" data-t="k4">en liquidaciones aprobadas por cobrar</p></div>
+ </div>
+ <div class="g2">
+  <div class="card tn"><h3 data-t="k5h">Lo que demuestra</h3><p class="mut" data-t="k5">40 demandas ganadas, 38 con auto de seguir adelante y procesos ya terminados por pago total.</p></div>
+  <div class="card tg"><h3 data-t="k6h">Por qué la nueva compra es mejor</h3><p class="mut" data-t="k6">Esa cartera se compró muy barata, cerca del 4%, con la condición de recibirla sin revisión previa. La nueva compra se revisa crédito por crédito con los seis criterios antes de pagar.</p></div>
+ </div>
+ <p class="src" data-t="k_src">Corte de revisión: septiembre de 2026. Fuente: informe de estado de cartera de la cooperativa.</p>
+</section>
+
+<!-- 11 riesgos -->
+<section class="slide">
+ <p class="kick" data-t="r_k">Riesgos y control</p>
+ <h2 data-t="r_h">Cada riesgo tiene un control antes de comprar</h2>
+ <div class="g3">
+  <div class="card tr"><h3 data-t="r1">Prescripción</h3><p class="mut" data-t="r1c">Se revisa el vencimiento de cada pagaré: prescribe a los 3 años.</p></div>
+  <div class="card tr"><h3 data-t="r2">Cadena de endosos</h3><p class="mut" data-t="r2c">Se verifica que esté completa antes de pagar.</p></div>
+  <div class="card tr"><h3 data-t="r3">Embargo del 50%</h3><p class="mut" data-t="r3c">Prueba de la calidad de cooperativa y de la afiliación en la demanda.</p></div>
+  <div class="card tb"><h3 data-t="r4">Pagaduría</h3><p class="mut" data-t="r4c">Seguimiento mensual del oficio y derecho de petición si no responde.</p></div>
+  <div class="card tb"><h3 data-t="r5">Deudor</h3><p class="mut" data-t="r5c">Solo pensión activa y sin insolvencia; cartera diversificada.</p></div>
+  <div class="card tg"><h3 data-t="r6">Reporte al inversionista</h3><p class="mut" data-t="r6c">Cada mes, crédito por crédito: proceso, embargo, títulos y recaudo frente al modelo.</p></div>
+ </div>
+</section>
+
+<!-- 12 cierre -->
+<section class="slide dark" style="justify-content:space-between">
+ <div><p class="kick" data-t="z_k">Próximos pasos</p><h2 style="margin-top:10px" data-t="z_h">De la reunión a la primera compra</h2></div>
+ <div class="g4">
+  <div class="card"><p class="v" style="color:var(--gold)">1</p><h3 data-t="z1h">Documentos de la cooperativa</h3><p class="mut" style="font-size:16px" data-t="z1">Existencia, representación y procesos en curso</p></div>
+  <div class="card"><p class="v" style="color:var(--gold)">2</p><h3 data-t="z2h">Revisión de la cartera</h3><p class="mut" style="font-size:16px" data-t="z2">Base crédito a crédito con los seis criterios</p></div>
+  <div class="card"><p class="v" style="color:var(--gold)">3</p><h3 data-t="z3h">Compra y entrega</h3><p class="mut" style="font-size:16px" data-t="z3">20 días entre la firma, la entrega y la revisión</p></div>
+  <div class="card"><p class="v" style="color:var(--gold)">4</p><h3 data-t="z4h">Primer reporte</h3><p class="mut" style="font-size:16px" data-t="z4">Al cierre del primer mes</p></div>
+ </div>
+ <div class="row" style="justify-content:space-between;align-items:flex-end"><p style="font-family:'Space Grotesk',sans-serif;font-size:64px;font-weight:700" data-t="z_g">Gracias</p><p class="mut" id="z_sum" style="font-size:17px;text-align:right"></p></div>
+</section>
+
+</div></div>
+
+<div id="nav"><button id="prev" aria-label="Anterior">←</button><span id="pg"></span><div id="dots"></div><button id="next" aria-label="Siguiente">→</button><button id="fsb">⛶ Pantalla completa</button><button id="adm" aria-label="Administrador">⚙</button></div>
+<div id="abar">Modo administrador: haga clic en un texto para editarlo <button id="aSaveBase">Guardar cifras como base</button><button id="aReset">Restablecer textos</button><button id="aOut">Salir</button></div>
+<div id="login"><form id="lgf"><h3>Acceso de administrador</h3><p class="mut" style="font-size:14px">Ingrese la clave para editar textos y la base.</p><input type="password" id="lgp" autocomplete="current-password" placeholder="Clave"><div class="er" id="lger"></div><div class="row" style="gap:10px"><button type="button" class="btn o" id="lgx" style="flex:1">Cancelar</button><button type="submit" class="btn" style="flex:1">Entrar</button></div></form></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={nom:8000,pct:7,saldo:22,rec:130,acuPct:40,acuPay:100,embPct:60,cuota:1200,embIni:7,castigo:5,hon:15,op:10,tasa:1.5,opMeses:12,acc:20,invP:65,rendAparte:1,plazo:12};
+const PRE={base:null,cons:{embPct:45,cuota:800,castigo:7},real:{acuPct:5,acuPay:80,embPct:21,cuota:450,embIni:9,rec:120}};
+const FIELDS=[
+ ['sec','La compra'],
+ ['nom','Valor de la cartera','$M',1000,30000,500,'Suma de lo que deben todos los clientes de la cartera que se compra.'],
+ ['pct','Precio de compra','%',2,15,0.5,'Cuánto pagamos por cada peso de deuda. <b>7%</b> = $7 por cada $100 que deben.'],
+ ['saldo','Deuda promedio por cliente','$M',5,60,1,'Con el valor de la cartera define cuántos clientes se compran.'],
+ ['rec','Cobrable por cliente','% deuda',100,200,5,'Lo que se puede cobrar en el proceso: la deuda más intereses de mora y costas que aprueba el juzgado. <b>130%</b> = por cada $100 de deuda se cobran $130.'],
+ ['sec','El recaudo'],
+ ['acuPct','Clientes que pagan por acuerdo','% clientes',0,70,1,'<b>Solo cuenta en el escenario con acuerdos.</b> De cada 100 clientes, cuántos nos buscan para pagar (saneamiento) en vez de esperar el embargo. Esos pagos llegan entre el mes 3 y el 18. El escenario prudente los deja en cero.'],
+ ['acuPay','Cuánto pagan en el acuerdo','% cobrable',20,100,5,'<b>Solo cuenta en el escenario con acuerdos.</b> Qué parte de lo cobrable paga el cliente que negocia. 100% = paga todo (saneamiento).'],
+ ['embPct','Clientes con embargo efectivo','% del resto',0,100,1,'De los clientes que no hacen acuerdo, a cuántos se les logra aplicar el embargo en la pagaduría.'],
+ ['cuota','Cuota embargada promedio','$ mil/mes',100,3000,50,'La cuota real <b>cambia con la pensión de cada cliente</b>: el juez embarga hasta el 50% de su mesada. Aquí va el promedio de la cartera. Cada cliente paga hasta cubrir lo cobrable.'],
+ ['embIni','Mes real del primer descuento','mes',4,18,1,'Según las etapas reales (lámina 4), el primer descuento llega hacia el mes 7. Los juzgados no van al mismo ritmo, así que los clientes entran a lo largo de 5 meses desde aquí.'],
+ ['castigo','Meses de castigo por demoras','meses',0,12,1,'Para responderle al inversionista, el escenario prudente corre el primer descuento estos meses por posibles demoras de los juzgados. <b>7 + 5 = el recaudo empieza en el mes 12.</b>'],
+ ['sec','Costos y el inversionista'],
+ ['hon','Abogados','% recaudo',0,40,1,'Del 100% de lo que se recauda, este porcentaje es para los abogados. Solo cobran por éxito: si no se recauda, no se paga.'],
+ ['invP','Inversionista','% recaudo',0,85,1,'Ingreso adicional al rendimiento: del 100% del recaudo, este porcentaje es para el inversionista mientras dura su plazo. Es la propuesta que se negocia: muévalo para ver cuánto gana.'],
+ ['acc','Accionistas de la cooperativa','% recaudo',0,85,1,'Del 100% del recaudo, este porcentaje es para los accionistas de la cooperativa. De aquí se paga la operación después de los meses que cubre la inversión.'],
+ ['op','Operación mensual','$M',0,80,1,'Gastos operativos fijos de cada mes (equipo, plataforma, seguimiento).'],
+ ['tasa','Rendimiento mensual','% mes',0,4,0.1,'Rendimiento mensual sobre el capital que aún no se ha devuelto. Abajo se elige si sale de su porcentaje del recaudo o si lo paga la cooperativa aparte.'],
+ ['opMeses','Operación que cubre la inversión','meses',0,24,1,'Meses de operación que se financian con la inversión inicial, además de la compra.'],
+ ['plazo','Plazo del inversionista','meses',3,48,1,'Mientras dura el plazo, el inversionista recibe su porcentaje del recaudo. Ese último mes se le completa lo que se le deba de capital y rendimiento; si el recaudo no alcanzó, <b>la diferencia la pone la cooperativa</b>. Después, su porcentaje pasa a la cooperativa.']];
+const LSB='ccv-base',LST='ccv-textos',LSV='ccv-valores';
+let BASE=Object.assign({},DEF);try{const b=JSON.parse(localStorage.getItem(LSB)||'null');if(b)BASE=Object.assign({},DEF,b)}catch(_){}
+let P=Object.assign({},BASE);try{const v=JSON.parse(sessionStorage.getItem(LSV)||'null');if(v)P=Object.assign({},BASE,v)}catch(_){}
+const H=48;let HZ=24;
+const fM=v=>{const a=Math.abs(v),s=v<0?'−':'';return s+'$'+(a>=1000?(a/1000).toLocaleString('es-CO',{maximumFractionDigits:2})+' mil M':a.toLocaleString('es-CO',{maximumFractionDigits:a<100?1:0})+' M')};
+const fN=v=>Math.round(v).toLocaleString('es-CO');
+const fX=v=>v.toLocaleString('es-CO',{maximumFractionDigits:1});
+const fP=v=>(v*100).toLocaleString('es-CO',{maximumFractionDigits:1})+'%';
+const tN=v=>{const r=Math.round(v);if(r===0)return '0';return r<0?'('+fN(-r)+')':fN(r)};
+function irr(c){const f=r=>c.reduce((s,x,i)=>s+x/Math.pow(1+r,i),0);let lo,hi;if(f(0)>0){lo=0;hi=3;if(f(hi)>0)return null}else{lo=-0.5;hi=0;if(f(lo)<0)return null}for(let k=0;k<200;k++){const m=(lo+hi)/2;f(m)>0?lo=m:hi=m}return (lo+hi)/2}
+function run(Q){
+ const n=Q.nom/Q.saldo,R=Q.saldo*Q.rec/100,M=[];
+ for(let t=0;t<=H;t++)M.push({acu:0,emb:0,compra:0,op:0,hon:0});
+ const compra=Q.nom*Q.pct/100;M[0].compra=compra;
+ for(let t=1;t<=H;t++)M[t].op=Q.op;
+ const nA=n*Q.acuPct/100;for(let t=3;t<=18;t++)M[t].acu+=nA*R*Q.acuPay/100/16;
+ const nE=(n-nA)*Q.embPct/100,c=Q.cuota/1000,per=nE/5;
+ for(let s=Q.embIni;s<Q.embIni+5;s++){let left=R,t=s;while(left>1e-9&&t<=H&&c>0){const a=Math.min(c,left);M[t].emb+=per*a;left-=a;t++}}
+ const opInv=Q.op*Q.opMeses,cap=compra+opInv,r=Q.tasa/100;
+ let bal=cap,intP=0,paid=null,sumI=0,sumK=0,sumP=0,short=0,shortM=null,cum=0,ret=null;const inv=[-cap];
+ const pInv=Math.max(0,Q.invP)/100;
+ for(let t=0;t<=H;t++){const x=M[t];x.in=x.acu+x.emb;x.hon=Q.hon/100*x.in;x.opNet=(t>=1&&t<=Q.opMeses)?0:x.op;
+  x.out=x.compra+x.op+x.hon;x.net=x.in-x.out;cum+=x.net;x.cum=cum;
+  x.pI=0;x.pK=0;x.pP=0;x.short=0;x.acc=x.in*Q.acc/100;x.coop=0;
+  if(t===0){x.debt=bal;continue}
+  const act=t<=Q.plazo;let si=act?x.in*pInv:0;let coop=x.acc+(act?0:x.in*pInv)-x.opNet;
+  if(act){intP+=bal*r;
+   if(Q.rendAparte){x.pI=intP;coop-=intP;intP=0}else{const a1=Math.min(si,intP);x.pI=a1;intP-=a1;si-=a1}
+   const b1=Math.min(si,bal);x.pK=b1;bal-=b1;si-=b1;x.pP=si;
+   if(t===Q.plazo&&bal+intP>1e-6){const sh=bal+intP;x.short=sh;short=sh;shortM=t;x.pI+=intP;x.pK+=bal;coop-=sh;intP=0;bal=0}
+   sumI+=x.pI;sumK+=x.pK;sumP+=x.pP;inv.push(x.pI+x.pK+x.pP);if(paid===null&&bal<=1e-6&&intP<=1e-6)paid=t}
+  x.coop=coop;x.debt=bal+intP;if(ret===null&&cum>=0)ret=t}
+ const acc=k=>M.slice(0,k+1).reduce((s,x)=>s+x.in,0);
+ while(inv.length<H+1)inv.push(0);const ii=irr(inv);
+ return {short,shortM,n,R,nA,nE,M,compra,opInv,cap,paid,sumI,sumK,sumP,inv:sumI+sumK+sumP,debtEnd:bal+intP,ret,rec24:acc(24),rec48:acc(48),recH:acc(HZ),acuT:M.reduce((s,x)=>s+x.acu,0),embT:M.reduce((s,x)=>s+x.emb,0),coop:M.reduce((s,x)=>s+(x.coop||0),0),irrI:ii===null?null:Math.pow(1+ii,12)-1}
+}
+const runP=Q=>run(Object.assign({},Q,{acuPct:0,embIni:Q.embIni+Q.castigo}));
+const runA=Q=>run(Q);
+// ---------- controls
+function buildCtl(){let h='';FIELDS.forEach(f=>{if(f[0]==='sec'){h+=`<p class="sec">${f[1]}</p>`;return}const[k,l,u,mn,mx,st]=f;h+=`<div class="f" id="f_${k}"><label for="n_${k}">${l}</label><div class="in"><input type="range" id="r_${k}" min="${mn}" max="${mx}" step="${st}" aria-label="${l}"><input type="number" id="n_${k}" min="${mn}" step="${st}"><span class="u">${u}</span></div></div>`});$('ctl').innerHTML=h;
+ FIELDS.forEach(f=>{if(f[0]==='sec')return;const k=f[0];const foc=()=>{document.querySelectorAll('.ctl .f').forEach(e=>e.classList.toggle('act',e.id==='f_'+k));$('help').innerHTML=`<b>${f[1]}.</b> ${f[6]}`};
+  $('r_'+k).addEventListener('focus',foc);$('n_'+k).addEventListener('focus',foc);$('r_'+k).addEventListener('pointerdown',foc);
+  const setV=v=>{P[k]=v;if(k==='invP'||k==='hon'){P.acc=Math.max(0,100-P.hon-P.invP);if(P.acc===0)P.invP=100-P.hon}if(k==='acc'){P.invP=P.invP;if(P.invP===0)P.acc=100-P.hon}syncCtl();upd()};
+  $('r_'+k).oninput=e=>{setV(+e.target.value);foc()};$('n_'+k).oninput=e=>{const v=parseFloat(e.target.value);if(isNaN(v))return;setV(v)}});
+ $('help').innerHTML='<b>Toque cualquier barra</b> para ver qué mide y cómo cambia los números.'}
+function syncCtl(){FIELDS.forEach(f=>{if(f[0]==='sec')return;const k=f[0];if(document.activeElement!==$('n_'+k))$('n_'+k).value=P[k];$('r_'+k).value=P[k]})}
+document.querySelectorAll('[data-ra]').forEach(b=>b.onclick=()=>{P.rendAparte=+b.dataset.ra;upd()});
+document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.pre];P=Object.assign({},BASE,p||{});syncCtl();upd()});
+// ---------- charts helpers
+const line=(pts,c,w,d)=>`<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${d?'stroke-dasharray="8 6"':''}/>`;
+function nice(r){const raw=r/5,p=Math.pow(10,Math.floor(Math.log10(Math.max(raw,1)))),m=raw/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+function axis(Hh,x0,pw,lo,hi,X,Y,st){let s='';for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st){s+=`<line x1="${x0}" x2="${x0+pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v)<1e-9?'#0F1B3D':'#E4E1D8'}" stroke-width="${Math.abs(v)<1e-9?2:1}"/><text x="${x0-10}" y="${Y(v)+5}" font-size="14" fill="#5B6478" text-anchor="end">${fN(v)}</text>`}for(let t=0;t<=48;t+=6)s+=`<text x="${X(t)}" y="${Hh-4}" font-size="14" fill="#5B6478" text-anchor="middle">${t}</text>`;return s}
+function drawSim(R,A){const W=788,Hh=260,x0=58,y0=12,pw=W-x0-12,ph=Hh-y0-26,M=R.M;let hi=Math.max(...M.map(x=>x.in),...A.M.map(x=>x.in),R.cap*1.05);const st=nice(hi);hi=Math.ceil(hi/st)*st;
+ const X=t=>x0+t/48*pw,Y=v=>y0+(hi-v)/hi*ph,bw=pw/49*.62;let s=axis(Hh,x0,pw,0,hi,X,Y,st);
+ A.M.forEach((x,t)=>{if(x.in>0)s+=`<rect x="${X(t)-bw/2}" y="${Y(x.in)}" width="${bw}" height="${Y(0)-Y(x.in)}" fill="#8FB0FF" opacity=".6"/>`});
+ M.forEach((x,t)=>{if(x.in>0)s+=`<rect x="${X(t)-bw/2}" y="${Y(x.in)}" width="${bw}" height="${Y(0)-Y(x.in)}" fill="#14845A"/>`});
+ s+=line(M.map((x,t)=>X(t)+','+Y(x.debt)).join(' '),'#F2B705',3.5);$('s_svg').innerHTML=s}
+function drawFlujo(R,A){const W=940,Hh=500,x0=66,y0=34,pw=W-x0-16,ph=Hh-y0-30,M=R.M;
+ let lo=Math.min(0,...M.map(x=>x.cum),-M[0].out),hi=Math.max(...M.map(x=>x.cum),...A.M.map(x=>x.cum),...M.map(x=>x.in),10);const st=nice(hi-lo);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+ const X=t=>x0+t/48*pw,Y=v=>y0+(hi-v)/(hi-lo)*ph,bw=pw/49*.62;let s=axis(Hh,x0,pw,lo,hi,X,Y,st);
+ M.forEach((x,t)=>{if(x.in>0)s+=`<rect x="${X(t)-bw/2}" y="${Y(x.in)}" width="${bw}" height="${Y(0)-Y(x.in)}" fill="#14845A"/>`;if(x.out>0)s+=`<rect x="${X(t)-bw/2}" y="${Y(0)}" width="${bw}" height="${Y(-x.out)-Y(0)}" fill="#C23B3B" opacity=".85"/>`});
+ s+=line(A.M.map((x,t)=>X(t)+','+Y(x.cum)).join(' '),'#8FB0FF',3,true);
+ s+=line(M.map((x,t)=>X(t)+','+Y(x.cum)).join(' '),'#2F6BFF',4);
+ if(A.ret){s+=`<circle cx="${X(A.ret)}" cy="${Y(A.M[A.ret].cum)}" r="6" fill="#8FB0FF"/><text x="${X(A.ret)+12}" y="${Y(A.M[A.ret].cum)-12}" font-size="15" font-weight="700" fill="#5A7BD8">Con acuerdos: mes ${A.ret}</text>`}
+ s+=`<text x="${X(P.embIni+P.castigo)}" y="${y0-10}" font-size="14" fill="#5B6478" text-anchor="middle">Mes ${P.embIni+P.castigo}: primer recaudo prudente</text><line x1="${X(P.embIni+P.castigo)}" x2="${X(P.embIni+P.castigo)}" y1="${y0}" y2="${Y(lo)}" stroke="#5B6478" stroke-dasharray="4 5"/>`;
+ if(R.ret){s+=`<circle cx="${X(R.ret)}" cy="${Y(M[R.ret].cum)}" r="7" fill="#2F6BFF"/><text x="${X(R.ret)+14}" y="${Y(M[R.ret].cum)-46}" font-size="16" font-weight="700" fill="#0F1B3D">Prudente: mes ${R.ret}</text>`}
+ const e=M[48];s+=`<circle cx="${X(48)}" cy="${Y(e.cum)}" r="7" fill="#2F6BFF"/><text x="${X(48)-12}" y="${Y(e.cum)-14}" font-size="16" font-weight="700" fill="#0F1B3D" text-anchor="end">Mes 48: ${fM(e.cum)}</text>`;
+ $('f_svg').innerHTML=s}
+function drawInv(R){const W=900,Hh=420,x0=62,y0=24,pw=W-x0-14,ph=Hh-y0-28,M=R.M;const hi0=Math.max(R.cap*1.1,...M.map(x=>x.pI+x.pK+x.pP));const st=nice(hi0);const hi=Math.ceil(hi0/st)*st;const X=t=>x0+t/48*pw,Y=v=>y0+(hi-v)/hi*ph,bw=pw/49*.66;
+ let s=axis(Hh,x0,pw,0,hi,X,Y,st);
+ M.forEach((x,t)=>{if(x.pK>0)s+=`<rect x="${X(t)-bw/2}" y="${Y(x.pK)}" width="${bw}" height="${Y(0)-Y(x.pK)}" fill="#0F1B3D"/>`;if(x.pI>0)s+=`<rect x="${X(t)-bw/2}" y="${Y(x.pK+x.pI)}" width="${bw}" height="${Y(x.pK)-Y(x.pK+x.pI)}" fill="#F2B705"/>`;if(x.pP>0)s+=`<rect x="${X(t)-bw/2}" y="${Y(x.pK+x.pI+x.pP)}" width="${bw}" height="${Y(x.pK+x.pI)-Y(x.pK+x.pI+x.pP)}" fill="#14845A"/>`});
+ s+=line(M.map((x,t)=>X(t)+','+Y(x.debt)).join(' '),'#9FB0D8',3,true);
+M.forEach((x,t)=>{if(x.short>0)s+=`<rect x="${X(t)-bw/2}" y="${Y(x.pK+x.pI+x.pP)}" width="${bw}" height="${Y(x.pK+x.pI+x.pP-x.short)-Y(x.pK+x.pI+x.pP)}" fill="#C23B3B"/><text x="${X(t)+bw}" y="${Y(x.pK+x.pI+x.pP)+18}" font-size="15" font-weight="700" fill="#C23B3B">Aporte de la cooperativa: ${fM(x.short)}</text>`});
+ if(R.paid)s+=`<line x1="${X(R.paid)}" x2="${X(R.paid)}" y1="${y0}" y2="${Y(0)}" stroke="#14845A" stroke-width="2"/><text x="${X(R.paid)+8}" y="${y0+16}" font-size="16" font-weight="700" fill="#14845A">Mes ${R.paid}: recibió todo</text>`;
+ $('i_svg').innerHTML=s}
+// ---------- cronologia
+function stages(){const a=P.embIni;return [
+ ['20 días','Compra','Compra, entrega y revisión',`<p>Firmamos la compraventa, recibimos los pagarés originales endosados y revisamos cada crédito: cadena de endosos, saldo, vencimiento y pagaduría.</p><ul><li>Lo que no pasa la revisión no se paga</li><li>Todo queda en custodia física</li></ul>`,'Contrato de compraventa · pagarés endosados · acta de entrega'],
+ ['Mes 1','Aviso','Aviso y reporte',`<p>Avisamos al deudor dos veces y, 20 días después, lo reportamos en centrales de riesgo.</p><ul><li>Desde aquí muchos llaman para negociar</li><li>Sin saneamiento no consiguen otro crédito</li></ul>`,'Ley 1266 de 2008 · Ley 2157 de 2021'],
+ ['Meses 1–3','Demanda','Demanda ejecutiva',`<p>El abogado radica la demanda con el pagaré. El juez la revisa y la acepta en unos 2 meses.</p><ul><li>El abogado cobra solo por éxito</li><li>El pagaré es título ejecutivo: no hay juicio previo</li></ul>`,'Código General del Proceso, art. 422'],
+ ['Mes 3',' Medida','Mandamiento y embargo',`<p>El juez libra mandamiento de pago y envía el oficio de embargo a la pagaduría del pensionado.</p><ul><li>Como cooperativa, hasta el 50% de la pensión</li><li>Seguimos el oficio hasta que se aplique</li></ul>`,'Ley 100, art. 134 · CST, arts. 156 y 344'],
+ [`Mes ${a}`,'Recaudo','Entra el primer descuento',`<p>La pagaduría descuenta la cuota de la mesada y la consigna <b>cada mes</b> en la cuenta del juzgado en el <b>Banco Agrario</b>. La cooperativa pide el pago de esos títulos en las fechas del juzgado.</p><ul><li><b>Desde que entra el embargo, entra plata</b></li><li>Para el inversionista castigamos ${P.castigo} meses por demoras: el modelo prudente toma el primer recaudo en el <b>mes ${a+P.castigo}</b></li></ul>`,'Títulos de depósito judicial · Banco Agrario'],
+ ['Hasta 36 meses','Cierre','Hasta cubrir la deuda',`<p>Cada cliente sigue pagando mes a mes hasta cubrir su deuda, intereses y costas. <b>La cuota depende de la pensión de cada cliente</b> (hasta el 50% de su mesada): a mayor pensión, menos meses.</p><ul><li>Puede tomar hasta 36 meses por cliente</li><li>No es una espera: durante ese tiempo entra plata cada mes</li><li>Al final, auto de terminación del proceso</li></ul>`,'Liquidación del crédito · auto de terminación']]}
+let GS=4;
+function drawStages(){const S=stages();$('g_steps').innerHTML=S.map((s,i)=>`<div class="step${i===GS?' on':''}" data-i="${i}" role="button" tabindex="0"><b>${s[0]}</b><span>${s[2]}</span></div>`).join('');
+ const s=S[GS];$('g_panel').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px"><p class="kick" style="font-size:13px">${s[0]}</p><h3>${s[2]}</h3>${s[3]}</div><div style="display:flex;flex-direction:column;gap:14px;justify-content:center">${GS===4?flowBA():''}<div class="law"><p class="kick" style="font-size:12px">Respaldo</p><p>${s[4]}</p></div></div>`}
+function flowBA(){const n=['Pagaduría','Banco Agrario','Juzgado','Cooperativa'],d=['descuenta la cuota','cuenta del juzgado','ordena el pago del título','solicita y recibe'];return `<div style="display:flex;gap:6px;align-items:stretch">${n.map((x,i)=>`<div style="flex:1;background:${i===3?'#14845A':'#EEF3FF'};color:${i===3?'#fff':'#0F1B3D'};border-radius:12px;padding:12px 10px;text-align:center"><p style="font-weight:700;font-size:16px">${x}</p><p style="font-size:13px;opacity:.8">${d[i]}</p></div>`).join('<span style="align-self:center;font-weight:700;color:#5B6478">→</span>')}</div>`}
+$('g_steps').onclick=e=>{const s=e.target.closest('.step');if(s){GS=+s.dataset.i;drawStages()}};
+// ---------- endoso
+const ES=[
+ ['1','El cliente firmó','Pagaré y carta de instrucciones',`<p>Al tomar el crédito, el cliente firmó un <b>pagaré</b> a la orden de la entidad y una <b>carta de instrucciones</b> para llenarlo.</p><ul><li>El pagaré se llena según esas instrucciones</li><li>Va con la libranza y la copia de la cédula</li></ul>`,'C. de Comercio, art. 622: título con espacios en blanco, llenado según las instrucciones'],
+ ['2','Endoso en propiedad','La entidad firma a nuestro favor',`<p>La entidad vendedora escribe y firma en el pagaré, o en una hoja adherida: <b>«páguese a la orden de [la Cooperativa]»</b>.</p><ul><li>El endoso debe ser total, no parcial ni condicionado</li><li>Puede llevar la cláusula «sin mi responsabilidad»: el vendedor no responde si el cliente no paga</li></ul>`,'C. de Comercio, arts. 654, 655, 656 y 657'],
+ ['3','Entrega del original','Endoso + entrega física',`<p>El título a la orden se transfiere con el <b>endoso y la entrega</b> del documento original. Sin el original no hay cobro.</p><ul><li>Acta de entrega, crédito por crédito</li><li>Custodia física de cada expediente</li></ul>`,'C. de Comercio, art. 651'],
+ ['4','Tenedor legítimo','Cadena de endosos completa',`<p>Quien tiene el título lo cobra si la <b>cadena de endosos es ininterrumpida</b>: de la entidad que prestó hasta la Cooperativa, sin saltos.</p><ul><li>Se revisa cada eslabón antes de pagar la compra</li><li>Si la cartera pasó por varias manos, cada una debe haber endosado</li></ul>`,'C. de Comercio, arts. 647 y 661'],
+ ['5','Acción cambiaria','Demanda ejecutiva directa',`<p>Con el pagaré, la Cooperativa demanda directamente al deudor. El pagaré es <b>título ejecutivo</b>: el juez ordena pagar sin juicio previo.</p><ul><li>Plazo: 3 años desde el vencimiento</li><li>Se cobran capital, intereses de mora y costas</li></ul>`,'C. de Comercio, arts. 780, 781 y 789 · CGP, art. 422'],
+ ['6','Embargo de cooperativa','Hasta el 50% de la pensión',`<p>Como el acreedor es una <b>cooperativa</b>, el juez puede embargar hasta la mitad de la pensión. La pagaduría descuenta y consigna cada mes.</p><ul><li>Se prueba la calidad de cooperativa en la demanda</li><li>El derecho a recibir el descuento pasa a quien compra el crédito</li></ul>`,'Ley 100, art. 134, num. 5 · CST, arts. 156 y 344 · Ley 1527 de 2012']];
+let EI=0;
+function drawEnd(){$('e_steps').innerHTML=ES.map((s,i)=>`<div class="step${i===EI?' on':''}" data-i="${i}" role="button" tabindex="0"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+ const s=ES[EI];$('e_panel').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px"><p class="kick" style="font-size:13px">Paso ${s[0]} de 6</p><h3>${s[2]}</h3>${s[3]}</div><div style="display:flex;flex-direction:column;gap:14px;justify-content:center"><div class="law"><p class="kick" style="font-size:12px">Lo que lo respalda</p><p>${s[4]}</p></div><div class="card" style="background:#F5F3EE;gap:6px"><p class="kick" style="font-size:12px">Lo que debe tener quien toma el título</p><p style="font-size:15px">Pagaré original · carta de instrucciones · endoso a su nombre · cadena completa · contrato de compraventa · certificado de la cooperativa</p></div></div>`}
+$('e_steps').onclick=e=>{const s=e.target.closest('.step');if(s){EI=+s.dataset.i;drawEnd()}};
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('step')){e.preventDefault();e.target.click()}});
+// ---------- slide 2
+$('hz').innerHTML=[12,24,36,48].map(h=>`<button class="btn ${h===24?'on':'o'}" data-h="${h}" style="padding:6px 12px">${h} meses</button>`).join('');
+$('hz').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;HZ=+b.dataset.h;document.querySelectorAll('#hz .btn').forEach(x=>x.className='btn '+(x===b?'on':'o'));upd()};
+let WHY=false;$('o_why').onclick=()=>{WHY=!WHY;upd()};
+// ---------- inversionista toggle
+document.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-iv]').forEach(x=>x.className='btn '+(x===b?'on':'o'));$('i_g').style.display=b.dataset.iv==='g'?'grid':'none';$('i_a').style.display=b.dataset.iv==='a'?'flex':'none';$('i_e').style.display=b.dataset.iv==='e'?'flex':'none'});
+function tblAnual(R){const Y=[];for(let y=0;y<4;y++){const a=y?12*y+1:0,b=12*(y+1),s={};['acu','emb','in','compra','op','hon','pI','pK','pP','coop'].forEach(k=>{s[k]=0;for(let t=a;t<=b;t++)s[k]+=R.M[t][k]||0});Y.push(s)}const T={};Object.keys(Y[0]).forEach(k=>T[k]=Y.reduce((s,y)=>s+y[k],0));
+ const row=(l,k,neg,c)=>`<tr class="${c||''}"><td>${l}</td>${Y.map(y=>`<td class="n ${neg&&y[k]>0.5?'neg':''}">${neg?tN(-y[k]):tN(y[k])}</td>`).join('')}<td class="n ${neg&&T[k]>0.5?'neg':''}">${neg?tN(-T[k]):tN(T[k])}</td></tr>`;
+ const H4=`<tr><th>Millones de pesos</th><th class="n">Año 1</th><th class="n">Año 2</th><th class="n">Año 3</th><th class="n">Año 4</th><th class="n">Total</th></tr>`;
+ $('a_tab').innerHTML=H4+`<tr class="sub"><td colspan="6">Entra</td></tr>`+row('Pagos por acuerdo o saneamiento','acu')+row('Descuentos por embargo','emb')+row('Total recaudado','in',0,'y')+
+ `<tr class="sub"><td colspan="6">Abogados</td></tr>`+row(`Abogados (${P.hon}%)`,'hon',1)+
+ `<tr class="sub"><td colspan="6">Al inversionista</td></tr>`+row('Rendimiento','pI',1)+row('Capital devuelto','pK',1)+row('Ganancia adicional','pP',1)+row('Para la cooperativa (neto de operación y aportes)','coop',0,'tot')}
+// ---------- escenarios
+function scen(){const S=[['Prudente: solo embargos',Object.assign({},P),'tb',runP],['Embargos + acuerdos directos',Object.assign({},P),'tn',runA],['Más conservador',Object.assign({},BASE,PRE.cons),'tr',runP]];
+ $('x_cards').innerHTML=S.map(([n,q,c,fn],i)=>{const R=fn(q);return `<div class="card ${c}" style="gap:12px"><div class="row" style="justify-content:space-between;align-items:center"><h3>${n}</h3><button class="btn o" data-load="${i}" style="padding:6px 10px;font-size:13px">Ver en simulador</button></div>
+ <p class="mut" style="font-size:15px">${fn===runA?q.acuPct+'% paga por acuerdo · ':'Sin acuerdos · '}${q.embPct}% con embargo, cuota promedio $${fN(q.cuota)} mil · primer recaudo mes ${fn===runA?q.embIni:q.embIni+q.castigo}</p>
+ <div class="g2" style="gap:10px"><div><p class="v" style="font-size:32px;color:#14845A">${fX(R.rec24/R.compra)}×</p><p class="l">veces lo pagado en 24 meses</p></div><div><p class="v" style="font-size:32px">${fM(R.rec24)}</p><p class="l">recaudo en 24 meses</p></div>
+ <div><p class="v" style="font-size:32px;color:${R.paid?'#0F1B3D':'#C23B3B'}">${R.paid?'Mes '+R.paid:'Mes 48+'}</p><p class="l">el inversionista recibe todo</p></div><div><p class="v" style="font-size:32px">${fM(R.inv)}</p><p class="l">recibe el inversionista</p></div></div>${spark(R)}</div>`}).join('');
+ $('x_cards').querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{const i=+b.dataset.load;if(i===2)P=Object.assign({},BASE,PRE.cons);syncCtl();upd();show(5)})}
+function spark(R){const W=440,Hh=170,x0=4,pw=W-8;let c=0;const cs=R.M.map(x=>c+=x.in);const hi=Math.max(...cs,R.compra)*1.08;const X=t=>x0+t/48*pw,Y=v=>Hh-20-v/hi*(Hh-34);
+ let s=`<line x1="${x0}" x2="${x0+pw}" y1="${Y(R.compra)}" y2="${Y(R.compra)}" stroke="#0F1B3D" stroke-dasharray="5 5"/><text x="${x0+4}" y="${Y(R.compra)-6}" font-size="13" fill="#0F1B3D">Lo pagado</text>`;
+ s+=`<polygon points="${X(0)},${Y(0)} ${cs.map((v,t)=>X(t)+','+Y(v)).join(' ')} ${X(48)},${Y(0)}" fill="#14845A" opacity=".18"/>`+line(cs.map((v,t)=>X(t)+','+Y(v)).join(' '),'#14845A',3);
+ [0,12,24,36,48].forEach(t=>s+=`<text x="${X(t)}" y="${Hh-2}" font-size="12" fill="#5B6478" text-anchor="${t?t===48?'end':'middle':'start'}">${t}</text>`);
+ return `<div><p class="l" style="font-size:13px">Recaudo acumulado por mes</p><svg width="${W}" height="${Hh}" aria-label="Recaudo acumulado">${s}</svg></div>`}
+function estr(){const R=runP(P),A=runA(P),T=k=>R.M.reduce((s,x)=>s+(x[k]||0),0),inv=P.invP;
+ const c=[['Abogados',P.hon,fM(T('hon')),'solo por éxito, sobre lo recaudado','tr'],['Accionistas de la cooperativa',P.acc,fM(R.coop),`su ${P.acc}% más el ${inv}% del inversionista después del mes ${P.plazo}, menos operación`+(R.short>0?' y el aporte de '+fM(R.short):''),'tb'],['Inversionista',inv,fM(R.inv),`capital ${fM(R.sumK)} + rendimiento ${fM(R.sumI)} + adicional ${fM(R.sumP)}`,'tg']];
+ $('e_cards').innerHTML=c.map(([n,p,v,d,cl])=>`<div class="card ${cl}" style="gap:8px"><p class="v" style="font-size:48px">${p}%</p><h3>${n}</h3><p class="v" style="font-size:30px;color:#0F1B3D">${v}</p><p class="l">${d}</p></div>`).join('')}
+function isBase(){return Object.keys(DEF).every(k=>Math.abs(P[k]-BASE[k])<1e-9)}
+// ---------- update
+function upd(){const R=runP(P),A=runA(P);try{sessionStorage.setItem(LSV,JSON.stringify(P))}catch(_){}
+ $('chg').classList.toggle('on',!isBase());
+ $('c1').textContent=fM(P.nom)+' al '+fX(P.pct)+'%';$('c2').textContent=fM(R.cap);$('c3').textContent=fX(P.tasa)+'% mensual';$('c4').textContent=fM(R.rec24)+' · '+fX(R.rec24/R.compra)+'×';
+ $('o_h').textContent=`Pagamos ${fM(R.compra)}; solo con embargos recaudamos ${fX(R.rec24/R.compra)} veces eso en 24 meses`;
+ $('o_pay').textContent=fM(R.compra);$('o_rec').textContent=fM(R.recH);$('o_rec3').textContent=fM(A.recH);$('o_x').textContent=fX(R.recH/R.compra)+'×';$('o_x2').textContent=fX(A.recH/R.compra)+'×';
+ const mx=Math.max(A.recH,R.recH,R.compra);$('o_b1').style.height=Math.max(6,R.compra/mx*240)+'px';$('o_b2').style.height=Math.max(6,R.recH/mx*240)+'px';$('o_b3').style.height=Math.max(6,A.recH/mx*240)+'px';
+ $('o1').textContent=fM(R.cap);$('o2').textContent=fM(R.inv);$('o2l').textContent=`Recibe el inversionista: ${P.invP}% del recaudo + ${fX(P.tasa)}% mensual · ${fX(R.inv/R.cap)} veces su capital`;$('o3').textContent='Mes '+(R.paid||P.plazo);$('o3l').textContent=R.short>0?`El inversionista sale con todo pagado; la cooperativa aporta ${fM(R.short)} ese mes`:`El inversionista sale con todo pagado por el recaudo`;$('o4').textContent=fN(R.n);
+ const aH=A.M.slice(0,HZ+1).reduce((s,x)=>s+x.acu,0),eA=A.M.slice(0,HZ+1).reduce((s,x)=>s+x.emb,0);
+ $('o_whyt').innerHTML=WHY?`${fN(R.n)} clientes con deuda de ${fM(P.saldo)} y cobrable de ${fM(R.R)} cada uno (deuda + intereses y costas).<br><b>Prudente:</b> ${fN(R.nE)} clientes (${P.embPct}%) embargados, cuota promedio $${fN(P.cuota)} mil desde el mes ${P.embIni+P.castigo} → <b>${fM(R.recH)}</b> a ${HZ} meses.<br><b>Con acuerdos:</b> ${fN(A.nA)} clientes (${P.acuPct}%) pagan el ${P.acuPay}% → ${fM(aH)}, más embargos desde el mes ${P.embIni} → ${fM(eA)}. Total <b>${fM(aH+eA)}</b>.`:'Toque para ver el cálculo.';
+ {const ip=P.invP;$('split').innerHTML=[[P.hon,'#C23B3B','Abogados'],[P.acc,'#2F6BFF','Accionistas'],[ip,'#B88A00','Inversionista']].map(([p,c,l])=>p>0?`<div style="width:${p}%;background:${c};display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">${l} ${p}%</div>`:'').join('');document.querySelectorAll('[data-ra]').forEach(b=>b.className='btn '+(+b.dataset.ra===P.rendAparte?'on':'o'));
+ $('i_ep').innerHTML=`<b>Cómo se reparte:</b> del 100% de lo que se recauda, ${P.hon}% es para los abogados, ${P.acc}% para los accionistas de la cooperativa y ${ip}% para el inversionista durante su plazo de ${P.plazo} meses. `+(P.rendAparte?`Su rendimiento del ${fX(P.tasa)}% mensual se paga aparte, del lado de la cooperativa.`:`De su ${ip}% se paga primero su rendimiento del ${fX(P.tasa)}% mensual, luego su capital, y lo demás es ganancia adicional.`)+` Al terminar el plazo se le completa lo que falte; después, su porcentaje pasa a la cooperativa.`}
+ $('m_pct').textContent=fX(P.pct)+'%';
+ $('s1').textContent=fM(R.cap);$('s2').textContent=fM(R.inv);$('s3').textContent=R.paid?'mes '+R.paid:'mes 48+';$('s3l').innerHTML=R.short>0?`Sale en el mes ${P.plazo} · <b style="color:#C23B3B">la cooperativa pone ${fM(R.short)}</b>`:`Sale en el mes ${R.paid||P.plazo}, pagado con el recaudo`;$('s4').textContent=fX(R.inv/R.cap)+'×';$('s4l').innerHTML=`Veces su inversión: el inversionista · ${R.irrI===null?'—':fP(R.irrI)} efectivo anual`;$('s5').textContent=fX(R.rec48/R.compra)+'×';$('s6').textContent=fX(A.rec48/A.compra)+'×';$('s6l').textContent=`Veces lo pagado: total de la cartera con acuerdos`;
+ $('f_h').textContent=R.ret?`La inversión vuelve en el mes ${R.ret} (prudente)`+(A.ret?` o en el mes ${A.ret} con acuerdos`:''):'Con estos valores la operación no devuelve la inversión en 48 meses';
+ const tot=R.cap||1;$('f_stack').innerHTML=`<div style="width:${R.compra/tot*100}%;background:#0F1B3D"></div><div style="width:${R.opInv/tot*100}%;background:#2F6BFF"></div>`;
+ $('f_inv').innerHTML=`<tr><td><i style="display:inline-block;width:12px;height:12px;background:#0F1B3D;border-radius:3px;margin-right:8px"></i>Compra: ${fM(P.nom)} al ${fX(P.pct)}%</td><td class="n">${fM(R.compra)}</td></tr><tr><td><i style="display:inline-block;width:12px;height:12px;background:#2F6BFF;border-radius:3px;margin-right:8px"></i>Operación: ${P.opMeses} meses × ${fM(P.op)}</td><td class="n">${fM(R.opInv)}</td></tr><tr class="tot"><td>Inversión inicial</td><td class="n">${fM(R.cap)}</td></tr><tr><td>Honorarios del abogado</td><td class="n">${P.hon}% del éxito</td></tr>`;
+ $('f_r').textContent=fM(R.inv);$('f_rl').textContent=(R.short>0?`Plazo de ${P.plazo} meses; la cooperativa aporta ${fM(R.short)} al vencimiento. `:`Plazo de ${P.plazo} meses. `)+`Capital ${fM(R.sumK)} + rendimiento ${fM(R.sumI)} al ${fX(P.tasa)}% mensual`+(R.sumP>0?` + adicional ${fM(R.sumP)} de su ${P.invP}% del recaudo`:'')+` · ${fX(R.inv/R.cap)} veces su capital`;
+ $('i_h').textContent=R.short>0?`Sale en el mes ${P.plazo}: el recaudo cubre ${fM(R.inv-R.sumP-R.short)} y la cooperativa pone ${fM(R.short)}`:`Recibe todo en el mes ${R.paid} con el recaudo (prudente)`+(A.paid?` o en el mes ${A.paid} con acuerdos`:'');
+ $('i_tab').innerHTML='<tr><th>Inversionista</th><th class="n">Valor</th></tr>'+[['Inversión inicial',fM(R.cap)],['Rendimiento pactado',fX(P.tasa)+'% mensual'],['Rendimiento recibido',fM(R.sumI)],['Capital devuelto',fM(R.sumK)],['Adicional de su '+P.invP+'% del recaudo',fM(R.sumP)],['Total recibido',fM(R.inv)],['Plazo del inversionista',P.plazo+' meses'],['Aporte de la cooperativa al vencimiento',R.short>0?fM(R.short):'$0'],['Veces su capital',fX(R.inv/R.cap)+'×'],['Rentabilidad efectiva anual',R.irrI===null?'—':fP(R.irrI)]].map((r,i)=>`<tr class="${i===5?'y':''}" ${i===7&&R.short>0?'style="color:#C23B3B;font-weight:700"':''}><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('');
+ $('z_sum').textContent=`Propuesta: compra de ${fM(P.nom)} al ${fX(P.pct)}% · inversión ${fM(R.cap)} · ${fX(P.tasa)}% mensual al inversionista`;
+ drawSim(R,A);drawFlujo(R,A);drawInv(R);tblAnual(R);drawStages();scen();estr()}
+// ---------- textos editables
+const TX0={};document.querySelectorAll('[data-t]').forEach(e=>TX0[e.dataset.t]=e.innerHTML);
+try{const t=JSON.parse(localStorage.getItem(LST)||'{}');document.querySelectorAll('[data-t]').forEach(e=>{if(t[e.dataset.t]!=null)e.innerHTML=t[e.dataset.t]})}catch(_){}
+function saveTx(){const t={};document.querySelectorAll('[data-t]').forEach(e=>{if(e.innerHTML!==TX0[e.dataset.t])t[e.dataset.t]=e.innerHTML});try{localStorage.setItem(LST,JSON.stringify(t))}catch(_){}}
+// ---------- admin
+const HASH='da9d0784ccd8005cfe429a0474cbe06eae150992646639693a7607848451293f';
+async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(_){return null}}
+function setAdmin(on){document.body.classList.toggle('admin',on);document.querySelectorAll('[data-t]').forEach(e=>{if(on)e.setAttribute('contenteditable','true');else e.removeAttribute('contenteditable')});try{on?sessionStorage.setItem('ccv-adm','1'):sessionStorage.removeItem('ccv-adm')}catch(_){}}
+$('adm').onclick=()=>{if(document.body.classList.contains('admin'))return;$('lger').textContent='';$('lgp').value='';$('login').classList.add('on');setTimeout(()=>$('lgp').focus(),50)};
+$('lgx').onclick=()=>$('login').classList.remove('on');
+$('lgf').onsubmit=async e=>{e.preventDefault();if(await sha($('lgp').value)===HASH){$('login').classList.remove('on');setAdmin(true)}else $('lger').textContent='Clave incorrecta'};
+$('aOut').onclick=()=>setAdmin(false);
+$('aReset').onclick=()=>{document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=TX0[e.dataset.t]);try{localStorage.removeItem(LST)}catch(_){}};
+$('aSaveBase').onclick=()=>{BASE=Object.assign({},P);try{localStorage.setItem(LSB,JSON.stringify(BASE))}catch(_){}$('aSaveBase').textContent='Base guardada ✓';setTimeout(()=>$('aSaveBase').textContent='Guardar cifras como base',1600);upd()};
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('[data-t]'))saveTx()});
+try{if(sessionStorage.getItem('ccv-adm')==='1')setAdmin(true)}catch(_){}
+// ---------- navegación
+const SL=[...document.querySelectorAll('.slide')];let cur=0;
+$('dots').innerHTML=SL.map((_,i)=>`<i data-i="${i}" title="Lámina ${i+1}"></i>`).join('');
+function show(i){cur=Math.max(0,Math.min(SL.length-1,i));SL.forEach((s,k)=>s.classList.toggle('on',k===cur));$('pg').textContent=(cur+1)+' / '+SL.length;document.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',k===cur));try{history.replaceState(null,'','#lamina-'+(cur+1))}catch(_){}}
+$('prev').onclick=()=>show(cur-1);$('next').onclick=()=>show(cur+1);
+$('dots').onclick=e=>{const d=e.target.closest('i');if(d)show(+d.dataset.i)};
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,[contenteditable],.step'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();show(cur+1)}if(e.key==='ArrowLeft'||e.key==='PageUp')show(cur-1);if(e.key==='Escape')$('login').classList.remove('on')});
+$('fsb').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(_){}};
+document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('fs',!!document.fullscreenElement));
+function fit(){const s=Math.min(innerWidth/1600,(innerHeight-8)/900);$('stage').style.transform=`scale(${s})`}
+addEventListener('resize',fit);fit();
+buildCtl();syncCtl();drawEnd();upd();
+const h=(location.hash.match(/lamina-(\d+)/)||[])[1];show(h?+h-1:0);
+}
+</script>
+</body>
+</html>
